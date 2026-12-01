@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diciembre entre páginas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, navideño y con humor, sin perder la marca Dunken
+   IDEA: una biblioteca de Adviento con guirnalda y nieve; cada libro guarda una palabra
+   PICTURE: el mueble con 24 lomos navideños; el del día tiene moño, se saca y se abre como un libro
+   COLOUR and TYPE: azul Dunken, naranja, rojo navidad, verde pino, crema y oro; Montserrat con itálica Playfair de acento
+   LAYOUT: logo y título, biblioteca, libreta de palabras, cómo se juega; libro abierto en superposición */
+:root{color-scheme:light dark;
+  --azul:#004AAD;--naranja:#F88F38;--crema:#F6EFE3;--pino:#1f5c43;--rojo:#c62828;--oro:#d9a441;
+  --bg:light-dark(#F6EFE3,#0b1d3d);--ink:light-dark(#14213d,#f3ede2);
+  --card:light-dark(#fffaf2,#132b55);--muted:light-dark(#5a6378,#b9c3d6);--line:light-dark(#e3d8c5,#24427a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,12px)}
+.wrap{max-width:1000px;margin:0 auto;position:relative}
+.top{background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.16) 0 2px,transparent 3px) 0 0/46px 46px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.12) 0 2px,transparent 3px) 0 0/62px 62px,var(--azul);color:#fff}
+.logo{display:inline-block;background:#fff;border-radius:999px;padding:8px 18px}
+.logo img{display:block;height:34px;width:auto}
+h1{font-weight:800;font-size:clamp(34px,6vw,54px);line-height:1.02;margin:18px 0 10px;text-wrap:balance}
+h1 em{font:italic 600 1em 'Playfair Display',serif;color:var(--naranja)}
+.sub{font-size:17px;max-width:38em;margin:0}
+.zona{position:relative;max-width:760px;margin:clamp(40px,6vw,60px) auto 0}
+.mueble{position:relative;background:#6b4226;border-radius:16px 16px 10px 10px;padding:16px 10px 0;box-shadow:0 24px 50px -20px rgba(0,0,0,.6);border-top:10px solid #fff}
+.mueble::before{content:"";position:absolute;left:8px;right:8px;top:-16px;height:18px;background:radial-gradient(circle at 10px 6px,#fff 7px,transparent 8px) 0 0/22px 18px}
+.estante{position:relative;display:flex;align-items:flex-end;gap:clamp(3px,.8vw,8px);height:clamp(150px,26vw,230px);padding:20px clamp(6px,1.4vw,14px) 0;background:linear-gradient(#3b2414,#4f311c);border-radius:6px 6px 0 0;border-bottom:12px solid #9a6a3e;margin-bottom:10px}
+.estante::before{content:"";position:absolute;left:0;right:0;top:4px;height:12px;background:radial-gradient(circle,#ffd54f 0 3px,transparent 4px) 0 0/28px 12px,radial-gradient(circle,#ff6e6e 0 3px,transparent 4px) 9px 3px/28px 12px,radial-gradient(circle,#7fe0a8 0 3px,transparent 4px) 18px 0/28px 12px;animation:luces 2s steps(2) infinite}
+@keyframes luces{50%{opacity:.45}}
+.lomo{position:relative;flex:1;border:0;padding:0;border-radius:4px 4px 2px 2px;font-family:Montserrat,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9% 0 11%;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),inset 3px 0 0 rgba(255,255,255,.14);transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.lomo .f{width:72%;height:5px;border-top:2px solid var(--oro);border-bottom:2px solid var(--oro)}
+.lomo .n{width:80%;max-width:64px;aspect-ratio:1;border-radius:50%;background:var(--crema);color:#7a1f1f;border:2px solid var(--oro);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,2.6vw,24px)}
+.lomo .h{font-size:clamp(9px,1.6vw,14px);color:var(--oro);line-height:1}
+.lomo.cerro{opacity:.45;filter:grayscale(.6)}.lomo.regalo .n{background:var(--oro);color:#fff;border-color:#fff}
+.lomo:disabled{cursor:default;filter:saturate(.85) brightness(.88)}
+.lomo.hoy{box-shadow:0 0 0 3px #fff,0 0 24px 6px rgba(248,143,56,.85);animation:asoma 2.4s ease-in-out infinite;z-index:1}
+.lomo.hoy::before{content:"";position:absolute;top:-12px;left:50%;width:30px;height:18px;transform:translateX(-50%);background:radial-gradient(ellipse at 25% 50%,var(--rojo) 0 7px,transparent 8px),radial-gradient(ellipse at 75% 50%,var(--rojo) 0 7px,transparent 8px),radial-gradient(circle,#8e1b1b 0 4px,transparent 5px)}
+.lomo.ya{transform:translateY(-5%)}
+.lomo.sale{transform:translateY(-55%) rotate(-3deg)}
+.lomo:not(:disabled):hover{transform:translateY(-10%)}
+.lomo:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes asoma{50%{transform:translateY(-7%)}}
+.ayuda{font-size:15px;margin:16px auto 0;max-width:760px;color:#fff;font-weight:600}
+#capa{position:fixed;inset:0;background:rgba(6,16,36,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}
+#capa.ver{display:flex}
+.cerrar{position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#14213d;font:800 22px Montserrat,sans-serif;cursor:pointer;z-index:6}
+.libro3d{position:relative;width:min(880px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);perspective:1800px;margin:auto}
+.hoja{color:#14213d;padding:clamp(20px,3.4vw,36px);min-height:420px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.hoja.izq{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#efe5d3,var(--crema) 85%,#e2d5bf);display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .2s .55s}
+.hoja.der{border-radius:0 10px 10px 0;background:linear-gradient(90deg,#e2d5bf,var(--crema) 15%)}
+.abierto .hoja.izq{opacity:1}
+.tapa{pointer-events:none;position:absolute;top:0;bottom:0;right:0;width:55.5%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.4,.1,.2,1)}
+.abierto .tapa{transform:rotateY(-180deg)}
+.cara{position:absolute;inset:0;backface-visibility:hidden;border-radius:0 10px 10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;box-shadow:inset 10px 0 0 rgba(0,0,0,.2)}
+.cara.dorso{transform:rotateY(180deg);background:none;box-shadow:none}
+.cara .num{width:120px;height:120px;border-radius:50%;background:var(--crema);color:#7a1f1f;border:4px solid var(--oro);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800}
+.cara b{font-size:20px}
+@media(max-width:640px){
+  .libro3d{grid-template-columns:minmax(0,1fr)}
+  .hoja{min-height:0}.hoja.izq{border-radius:10px 10px 0 0}.hoja.der{border-radius:0 0 10px 10px}
+  .tapa{left:0;width:100%;top:auto;height:calc(100% - var(--alto-izq,170px));transform-origin:center top}
+  .abierto .tapa{transform:rotateX(180deg)}
+  .cara{border-radius:0 0 10px 10px}.cara.dorso{transform:rotateX(180deg)}}
+@media(prefers-reduced-motion:reduce){.lomo,.tapa,.hoja.izq,.estante::before{animation:none!important;transition:none!important}}
+.chico{font-size:14px;font-weight:600;color:var(--rojo);margin:0}
+.gran{font-size:clamp(60px,11vw,100px);font-weight:800;line-height:.9;color:var(--azul);margin:0}
+.palabra{margin-top:auto;background:var(--azul);color:#fff;border-radius:14px;padding:16px 18px}
+.palabra small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.palabra strong{display:block;font:italic 600 34px/1.1 'Playfair Display',serif;color:var(--naranja);margin:4px 0}
+.palabra p{margin:0;font-size:13px}
+.tipo{display:inline-block;background:var(--pino);color:#fff;font-weight:600;font-size:13px;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.hoja h2{font-size:clamp(24px,3.6vw,34px);line-height:1.1;margin:0 0 10px;font-weight:800;color:var(--azul)}
+.hoja p{margin:0 0 12px}
+.dato{color:#5a6378;font-size:15px}
+.ficha{display:flex;gap:16px;align-items:flex-start;margin:4px 0 14px}
+.tapita{flex:none;width:96px;aspect-ratio:2/3;border-radius:3px 8px 8px 3px;padding:10px 8px;color:#fff;font-size:12px;font-weight:800;line-height:1.15;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 6px 0 0 rgba(0,0,0,.2),0 10px 20px -8px rgba(0,0,0,.4)}
+.parrafo{font:italic 600 21px/1.4 'Playfair Display',serif;color:var(--azul);background:#fff;border-radius:12px;padding:16px 18px;margin:8px 0 12px}.consuelo{background:#fff;border-radius:12px;padding:14px 16px;margin:0 0 16px}.consuelo b{color:var(--rojo)}.consuelo p{margin:4px 0}.para{background:#fde6cf;border-radius:10px;padding:10px 14px;font-weight:700;color:#14213d}.para span{display:block;font-size:12px;font-weight:600;color:var(--rojo)}.tapaimg{flex:none;width:110px;height:auto;border-radius:3px 6px 6px 3px;box-shadow:0 12px 24px -8px rgba(0,0,0,.45)}.tapita span{font-weight:600;font-size:10px}
+.codigo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.codigo code{font:800 22px/1 Montserrat,sans-serif;letter-spacing:.06em;background:#fff;border:2px dashed var(--rojo);border-radius:10px;padding:12px 16px;color:var(--rojo)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.b{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;font:600 15px Montserrat,sans-serif;text-decoration:none;border:2px solid var(--azul);background:var(--azul);color:#fff;cursor:pointer}
+.b.sec{background:transparent;color:var(--azul)}
+.b:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.campo{width:100%;min-height:48px;font:16px Montserrat,sans-serif;border:2px solid #cdbfa6;border-radius:10px;padding:10px 12px;background:#fff;color:#14213d}
+.campo:focus{outline:3px solid var(--naranja);border-color:var(--naranja)}
+.msj{font-size:14px;font-weight:600;color:var(--rojo);min-height:1.4em;margin:8px 0 0}
+h3{font-size:24px;margin:0 0 10px;font-weight:800}
+.libreta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.libreta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sem b{display:block;font-size:14px;color:var(--rojo)}
+.sem p{margin:6px 0 0;font:italic 600 19px/1.35 'Playfair Display',serif;min-height:2.7em}
+.sem .vacio{font:600 14px Montserrat,sans-serif;color:var(--muted)}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+@media(max-width:700px){.pasos{grid-template-columns:minmax(0,1fr)}}
+.pasos li{background:var(--card);border-radius:14px;padding:16px}
+.pasos b{display:block;color:var(--rojo);font-size:17px;margin-bottom:4px}
+.abajo{position:relative;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.22) 0 2px,transparent 3px) 0 0/48px 48px,radial-gradient(circle at 70% 70%,rgba(255,255,255,.16) 0 2px,transparent 3px) 0 0/66px 66px,var(--naranja);color:#fff;padding-top:clamp(54px,7vw,80px)}
+.abajo::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:radial-gradient(ellipse 12px 9px at 50% 100%,#fff 98%,transparent) 0 0/36px 30px;opacity:.95}
+.abajo::after{content:"";position:absolute;left:0;right:0;top:30px;height:16px;background:radial-gradient(circle,#ffd54f 0 4px,transparent 5px) 0 0/34px 16px,radial-gradient(circle,#c62828 0 4px,transparent 5px) 11px 4px/34px 16px,radial-gradient(circle,#1f5c43 0 4px,transparent 5px) 22px 0/34px 16px;animation:luces 2s steps(2) infinite}
+.abajo h3{color:#004AAD;font-size:28px}.abajo h3 em{font:italic 600 1.12em 'Playfair Display',serif;color:#fff}
+.abajo .intro{color:#2a1606;font-weight:600;font-size:16px;margin:0 0 16px;max-width:44em}
+.abajo .sem{background:#fff;border:0;box-shadow:0 14px 30px -18px rgba(90,40,0,.6);position:relative;overflow:hidden}
+.abajo .sem::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(135deg,#c62828 0 10px,#fff 10px 18px)}
+.abajo .sem b{margin-top:6px}.abajo .sem p{color:#004AAD}.abajo .sem .vacio{color:#7a6a5a}
+.abajo .pasos li{background:#fff;color:#14213d;position:relative;padding-top:30px}
+.abajo .pasos li::before{content:"";position:absolute;top:-12px;left:18px;width:34px;height:20px;background:radial-gradient(ellipse at 25% 50%,#c62828 0 8px,transparent 9px),radial-gradient(ellipse at 75% 50%,#c62828 0 8px,transparent 9px),radial-gradient(circle,#8e1b1b 0 4px,transparent 5px)}
+.abajo .b.sec{background:#fff;border-color:#fff;color:#004AAD}
+@media(prefers-reduced-motion:reduce){.abajo::after{animation:none}}
+.fichas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.ficha-p{min-width:34px;height:32px;padding:0 9px;border-radius:8px;border:2px dashed #e0c9a8;color:#b59a78;font:600 13px Montserrat,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.ficha-p.falta{cursor:pointer;background:#fff4e8;border-color:var(--naranja);color:var(--rojo)}.ficha-p.falta:hover,.ficha-p.falta:focus-visible{background:var(--naranja);color:#fff;outline:none}.ficha-p.ok{border:0;background:#004AAD;color:#fff;font:italic 600 16px 'Playfair Display',serif}
+.sem em{font-style:normal;font-size:13px;font-weight:700;color:var(--rojo)}.sem em.listo{color:#1f5c43}
+.festejo{text-align:left}.fest-k{display:inline-block;background:var(--rojo);color:#fff;font:800 15px Montserrat,sans-serif;letter-spacing:3px;text-transform:uppercase;border-radius:999px;padding:6px 16px;margin:0 0 10px;animation:salto 1s ease-in-out infinite}
+.fest-t{font-size:clamp(28px,4.4vw,40px)!important}
+.fest-sub{font-weight:800;color:var(--rojo);margin:6px 0 8px!important}
+.fest-premios{display:grid;gap:10px;margin:0 0 14px}
+.fest-p{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#004AAD,#1d63c4);color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 12px 24px -14px rgba(0,40,110,.7)}
+.fest-p:nth-child(2){background:linear-gradient(135deg,#c62828,#e04646)}
+.fest-p b{display:block;font-size:17px;line-height:1.25}.fest-p span{font-size:14px;opacity:.9}
+.fest-ic{flex:none;width:48px;height:48px;border-radius:50%;background:#d9a441;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.fest-b{background:var(--naranja);border-color:var(--naranja);font-size:17px;min-height:54px;padding:0 26px}
+@keyframes salto{50%{transform:translateY(-3px) scale(1.04)}}
+.confeti{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}.confeti i{position:absolute;top:-30px;border-radius:2px;animation-name:cae;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.fest-k{animation:none}}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pb{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font:700 13px Montserrat,sans-serif;text-decoration:none;cursor:pointer}.pb:hover,.pb:focus-visible{background:#fff;color:var(--azul);outline:none}
+footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+footer p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<section class="top band">
+  <div class="wrap">
+    <span class="logo"><img src="img/logo.png" alt="Editorial Dunken, autores independientes"></span>
+    <h1>Diciembre <em>entre páginas</em></h1>
+    <p class="sub">Una biblioteca de Adviento con 24 libros. Cada día sacás uno, lo abrís y te llevás una recomendación y una palabra secreta. Cada séptimo día, las palabras abren un regalo.</p>
+    <div class="zona"><div class="mueble" id="mueble" aria-label="Biblioteca de Adviento"></div></div>
+    <p class="ayuda" id="ayuda"></p>
+  </div>
+</section>
+
+<main class="band abajo">
+  <div class="wrap">
+    <h3>Tu libreta de <em>palabras</em></h3>
+    <p class="intro">Cada palabra aparece solo adentro de su libro. Las que encontraste se guardan acá, en este celular o compu; si te falta alguna, tocá su número y andá a buscarla. Anotalas también: el 7, el 14 y el 21 vas a necesitar la frase completa.</p>
+    <div class="libreta" id="libreta"></div>
+    <div class="btns" style="margin-top:14px"><button class="b sec" id="copiarLib" type="button">Copiar mis palabras</button><a class="b sec" id="waLib" href="#" target="_blank" rel="noopener">Mandárselas a Dunken por WhatsApp</a></div>
+    <p class="intro" style="margin-top:12px">¿Por qué mandarlas? Te las guardamos nosotros: si cambiás de celular o se te borran, escribinos y te las recordamos.</p>
+
+    <h3 style="margin-top:42px">Cómo se <em>juega</em></h3>
+    <ol class="pasos">
+      <li><b>1 · Sacá el libro del día</b>Del 1 al 24 de diciembre se habilita un libro por día: el que tiene moño. Adentro hay un libro de la casa recomendado.</li>
+      <li><b>2 · Guardá la palabra</b>Cada libro esconde una palabra. Con las seis de la semana se arma una frase.</li>
+      <li><b>3 · Abrí el regalo</b>Los días 7, 14 y 21, escribí la frase de la semana para abrir el regalo. Ojo: los libros de cada semana cierran ese día. El 24, todas las frases juntas arman un mensaje final… y la gran sorpresa.</li>
+    </ol>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p><strong>Editorial Dunken</strong> · Ayacucho 357, CABA · Lunes a viernes de 9 a 18 h</p>
+    <p>WhatsApp: +54 9 11 3890-2425 · info@dunken.com.ar · @editorial.dunken</p>
+    <p>Cada regalo tiene su vigencia y condiciones, indicadas adentro del libro.</p>
+  </div>
+</footer>
+
+<div id="capa" role="dialog" aria-modal="true" aria-label="Libro abierto"></div>
+
+<script>
+{
+  const TIENDA = "https://entrelectoresyescritores.com/LIBRERIADKN/libreria.php";
+  const WA = "5491138902425";
+  const SEMANAS = [{ n: "Semana 1", d: [1, 6], r: 7 }, { n: "Semana 2", d: [8, 13], r: 14 }, { n: "Semana 3", d: [15, 20], r: 21 }, { n: "Final", d: [22, 23], r: 24 }];
+  const ESTILOS = [
+    "background:#004AAD",
+    "background:repeating-linear-gradient(135deg,#c62828 0 12px,#f6efe3 12px 20px)",
+    "background:#1f5c43",
+    "background:#F88F38",
+    "background:linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 10px) 0 0/12px 12px,linear-gradient(rgba(0,0,0,.25) 0 2px,transparent 2px 10px) 0 0/12px 12px,#c62828",
+    "background:#7a1f2a",
+    "background:repeating-linear-gradient(0deg,#004AAD 0 16px,#1d63c4 16px 20px)",
+    "background:linear-gradient(90deg,rgba(255,255,255,.18) 0 3px,transparent 3px 12px) 0 0/14px 14px,#1f5c43"
+  ];
+  const ALTOS = [92, 100, 86, 96, 90, 100, 88];
+  const ADORNOS = ["★", "❄", "✦", "★", "❄", "✦"];
+
+  // Solo se cargan los libros ya habilitados. Los regalos van cifrados con la frase de su semana.
+  const LIBROS = {"1": {"tipo": "libro", "libro": "Penélope, una gatita detective", "autor": "Graciela Susana Magra y María Victoria Iglesias", "genero": "Infantil · con actividades", "precio": "$15.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22295", "palabra": "Toda", "texto": "Penélope es una gatita curiosa y muy despierta a la que le encanta investigar. Los chicos la acompañan en aventuras llenas de pistas y se convierten en detectives, con actividades para jugar mientras leen.", "paginas": 40, "tapa": "img/tapas/22295.jpg", "para": "los más chicos, para estas vacaciones"}, "2": {"tipo": "libro", "libro": "Todo empezó con la arena", "autor": "Walter Ortiz", "genero": "Divulgación tecnológica", "precio": "$38.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22895", "palabra": "historia", "texto": "Cómo un puñado de arena terminó convertido en el procesador de tu celular y en la inteligencia artificial. Un viaje claro y entretenido por las tripas de la tecnología.", "paginas": 248, "tapa": "img/tapas/22895.jpg", "para": "el curioso que pregunta cómo funciona todo"}, "3": {"tipo": "libro", "libro": "Crecer no es para todo el mundo", "autor": "Sofía Estrada Sztyrle", "genero": "Cuentos", "precio": "$28.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22748", "palabra": "empieza", "texto": "Cuentos de prosa filosa y muy visual sobre vínculos frágiles, heridas que se arrastran y lo que cuesta, de verdad, crecer.", "paginas": 64, "tapa": "img/tapas/22748.jpg", "para": "quien lee de un tirón y subraya frases"}, "4": {"tipo": "libro", "libro": "Simona escucha el mundo", "autor": "Nadia Mariel Bandera", "genero": "Infantil", "precio": "$26.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22243", "palabra": "con", "texto": "Simona es curiosa y valiente, y aprende que escuchar no es igual para todos. Un cuento sobre la paciencia, la familia y los pequeños grandes logros.", "paginas": 32, "tapa": "img/tapas/22243.jpg", "para": "los más chicos de la casa"}, "5": {"tipo": "libro", "libro": "Julio César, memorias de la toga y el hierro", "autor": "Carlos Aita Tagle", "genero": "Novela histórica", "precio": "$28.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22706", "palabra": "una", "texto": "César cuenta su propia historia: las deudas, las alianzas y las traiciones, el cruce de los Alpes en pleno invierno y las intrigas de Roma. Lejos del héroe de mármol.", "paginas": 120, "tapa": "img/tapas/22706.jpg", "para": "el fanático de la historia"}, "6": {"tipo": "libro", "libro": "¿Cómo soy con los demás?", "autor": "Candela Valdivieso", "genero": "Psicología", "precio": "$35.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22933", "palabra": "página", "texto": "Por qué te cuesta poner límites, por qué repetís ciertos vínculos: una mirada clara a cómo aprendimos a relacionarnos desde chicos.", "paginas": 120, "tapa": "img/tapas/22933.jpg", "para": "quien está en plena etapa de conocerse"}, "7": {"tipo": "regalo", "titulo": "Seis palabras, un regalo", "texto": "Si juntaste las seis palabras de la semana 1, escribilas en orden y abrí tu regalo.", "pide": "Frase de la semana", "cifrado": {"salt": "a7PYudw1+p6onJxCJcNOmA==", "iv": "aEKHHk0ph5mLr7AR", "ct": "mo89gV1n5tWxTsAB1lcT4n6SDV+S2YbZrsUIDspiJC0BmIjpj+J1iFBj7tNdaUuzlDccAd+FiIALpLfYkTaU8ocBdgQmgL+MbAIOg9rOMDcLMQvwVO4qGz9V05SFaWHSITgxGczI3pCNqdyI4tLtPAnpuaCjUq4JRnt7w14SBeFQRDfknOKSe6KPj0aUEx9H2cZs4uUqZ75BS/LXqIBYbbp81gCDz77S3zQ7av9kXpf/KNVPPC4RAgnhq640EP/Y+Cpw5GJm54jJKqx2EWGEZf7M9nxtTm1BKElze3oW6lAVQvQKbZ+EHJlqNKgWYvq3cDoEBH8SyahbgpCtTqm9yOIkzE2gE+I7snJH5Rt/yapfHZpFf5GkYVYD0FArTQ/D2hUrfPBPSw=="}}, "8": {"tipo": "libro", "libro": "Paz forzada. 2045", "autor": "Alberto Héctor Rolandi", "genero": "Novela distópica", "precio": "$39.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22821", "palabra": "Tu", "texto": "Año 2040. Adrián deja Buenos Aires por un trabajo en Suiza y le promete a su hija una llamada cada domingo. Pero la empresa es una fachada: desde un piso sin ventanas escuchan a todo el planeta para un conglomerado que está comprando el mundo.", "paginas": 208, "tapa": "img/tapas/22821.jpg", "para": "quien ama las distopías"}, "9": {"tipo": "libro", "libro": "Correr, una forma de vivir", "autor": "Ariel Alejandro Lizarraga", "genero": "Autobiografía", "precio": "$25.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22457", "palabra": "historia", "texto": "De los primeros pasos a la selva amazónica: la historia de un hombre común que decidió correr más allá del cansancio, del dolor y de lo que parecía posible. No es solo un libro de running.", "paginas": 152, "tapa": "img/tapas/22457.jpg", "para": "el runner que madruga los domingos"}, "10": {"tipo": "libro", "libro": "Silencios", "autor": "María Elisa Zabalo", "genero": "Novela", "precio": "$25.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22681", "palabra": "no", "texto": "Buenos Aires, 1982. En la redacción de un diario, una joven periodista y su jefe viven una única noche prohibida. Los mandatos y las heridas familiares los obligan a callar durante cuarenta años.", "paginas": 64, "tapa": "img/tapas/22681.jpg", "para": "quien ama los amores imposibles"}, "11": {"tipo": "libro", "libro": "Santo, lo sagrado en cuatro patas", "autor": "Florencia Lazo", "genero": "Biografía", "precio": "$30.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22410", "palabra": "necesita", "texto": "Una noche, Florencia encuentra un cachorro abandonado en la vereda de un bar. Así empieza una historia de amor pura y transformadora entre una mujer y su perro.", "paginas": 72, "tapa": "img/tapas/22410.jpg", "para": "quien tiene un perro y lo considera familia"}, "12": {"tipo": "libro", "libro": "Manual para desobedecer", "autor": "Hernán Fernández", "genero": "Cuentos", "precio": "$40.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22525", "palabra": "pedir", "texto": "Relatos sin héroes, sin finales felices y sin instrucciones. Hacen ruido donde casi nadie mira, sacuden certezas y te dejan pensando. Se entra bajo propio riesgo.", "paginas": 88, "tapa": "img/tapas/22525.jpg", "para": "el rebelde de la mesa navideña"}, "13": {"tipo": "libro", "libro": "El recolector de piedras", "autor": "Axel N. Bucai", "genero": "Fábula", "precio": "$20.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22376", "palabra": "permiso", "texto": "Isajar, un joven aprendiz de escultor, recibe un desafío misterioso de su maestro. Una fábula breve sobre la paciencia, las emociones y descubrir quién sos.", "paginas": 64, "tapa": "img/tapas/22376.jpg", "para": "quien necesita un mensaje para empezar el año"}, "14": {"tipo": "regalo", "titulo": "Otra frase, otro regalo", "texto": "Si juntaste las seis palabras de la semana 2, escribilas en orden y abrí tu regalo.", "pide": "Frase de la semana", "cifrado": {"salt": "zSnn2SRgTdqO88/ozfp03Q==", "iv": "ynpwHo55O1rsQyzd", "ct": "vsoXoms++NVyr3K7iWphvTAiGQbFIGr3X9zAUN+DqrMFeZ930tllgX+4QTL+ESBceY8L61HRXK/LRb/VGHhKkdJIEMmrxxskV+z2HndFLtSL5Qv3CARGXvUZSM4tFcAf4aUgDg9VY0S6Dg81tshypSiLKKXDbqdx+HcjS9Izco/fDeSdVEMT00PoNbne49IgSncDkSHb/ySrUjH959MyNWEuUeY7IRbZTZVgWH84yzZVhJhRoeTuYd+295zQYhsVBxOGSJXRk3xe9pV2CI/2o98pXpidKZUBMWXvmRm8u9lMSgMfMYvDDM9sH8URDvWQqJhZAPPAg0JvW8ogpQOGne9IBhLKG1DpvgUNyF1JlLzyn+LCAfFtcSadGkuqQHcZk7//R2ERdLEgFqFsz46EoWRA//g/POZq93Spc91WuOBegN2ALYYeZ7i6h9DRvx3B13YU3VOxz7ZpfpIR59JVx1kwhJgeNMB8aVjaf8wFw9jA719ChQJNSBZ/xmc3O1qfKaisvZ9wLcA4r6h1db0ldseHlqChTEaZtle2JOPAbkU/RAwQwYOopTKmOSL3AGjlbf0tYxtCQhXjcHK6dMIrb8WI3w3x2OUQDW28MEbOneCqrns1fXjDiElWf9rhhm3LQfIRDLm7d2jAEBosk2dycR1BzUgpSmibbAZi2ZN4PZ1lMj7sGGZA"}}, "15": {"tipo": "libro", "libro": "Iustitia. Entre la ley y la justicia", "autor": "Daniel O. Pérez", "genero": "Novela policial", "precio": "$36.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22783", "palabra": "Decidís", "texto": "Un periodista muere antes de probar lo que investigaba. Sus papeles llegan a un joven abogado, mientras una policía busca justicia, o algo que se parece peligrosamente a la venganza.", "paginas": 216, "tapa": "img/tapas/22783.jpg", "para": "quien devora policiales"}, "16": {"tipo": "libro", "libro": "Loki. El señor del caos", "autor": "Kitchener Owly", "genero": "Poesía · Mitología", "precio": "$25.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22459", "palabra": "vos", "texto": "Una puerta de entrada a la mitología nórdica con Loki como protagonista: ingenio, caos y todo lo que no se deja encasillar.", "paginas": 64, "tapa": "img/tapas/22459.jpg", "para": "fans de la mitología nórdica"}, "17": {"tipo": "libro", "libro": "Cuentos para leer viajando", "autor": "Julio Pedro Fernando Aramburu", "genero": "Cuentos", "precio": "$38.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22694", "palabra": "y", "texto": "Relatos sobre personajes que resisten la injusticia, la pérdida y el abandono, con historias de memoria y de búsqueda. Para llevar en la valija de las vacaciones.", "paginas": 136, "tapa": "img/tapas/22694.jpg", "para": "quien se va de viaje en enero"}, "18": {"tipo": "libro", "libro": "El vacío de estar siempre ocupados", "autor": "Sandra Sorbara", "genero": "Psicología", "precio": "$36.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22687", "palabra": "te", "texto": "Vivimos conectados todo el tiempo y cada vez más desconectados de nosotros. Un libro para frenar, volver a escucharte y estar presente en tu propia vida.", "paginas": 184, "tapa": "img/tapas/22687.jpg", "para": "el que nunca se toma vacaciones"}, "19": {"tipo": "libro", "libro": "Historias de Tigre", "autor": "Diego Urrere Pon", "genero": "Historia · Relatos", "precio": "$38.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22580", "palabra": "acompañamos", "texto": "Casi cinco siglos del delta: las primeras canoas, las inundaciones, los inmigrantes y los héroes anónimos que dejaron su marca en Tigre.", "paginas": 312, "tapa": "img/tapas/22580.jpg", "para": "quien ama el delta"}, "20": {"tipo": "libro", "libro": "El legado de los elegidos. Tomo I", "autor": "Nicolás A. Popielik", "genero": "Fantasía épica", "precio": "$29.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22417", "palabra": "nosotros", "texto": "Dos exploradores desaparecen en las montañas del norte y un mundo en armonía se rompe: criaturas en conflicto, manipuladas por sus propios creadores.", "paginas": 292, "tapa": "img/tapas/22417.jpg", "para": "quien terminó todas las sagas de fantasía"}, "21": {"tipo": "regalo", "titulo": "La última frase de la semana", "texto": "Si juntaste las seis palabras de la semana 3, escribilas en orden y abrí tu regalo.", "pide": "Frase de la semana", "cifrado": {"salt": "UWlPfIkRErviTrwwjbFEDw==", "iv": "olnecBq+FZRxxVTM", "ct": "Y8B3e2AH6fLec7JiAcHLnZMZIRJGRClfxei/aqR7f8fl9O0tgJE/tbvZR2xRjU7N5Avvb6hBmNl70GpDXEUm3k2aIR/h8sCiKbGmpXH1DyNDDkACw7HiCcF+xLRDcwZpNII9RXohnPxwaGRqM0H9iqMPRsrmWlhSgJ0DvFLLQKdgc37ceBybahyxuNHcXZw84DsOttyfgTnKv2DOwwqsBRXYMROX0nEP00TPmJDCS5WwBlOCpNfY3IRo7haD+FxcftdZG7nEvaN8/NoWZ77NTTZFkuUuDGlKS4sGphA3WqWJSNj6E2carDYKko2KsLYqPyjGRVCohtblQPOSubpaOTV7LdfbOthviylgHmgjooci9rw7xvpvkp4lmzp1cqRTG5Jnz+Zw7ZBEJxba93Gc4dQlyPhR5B9SsYud0L/dA9SUdoKWYbmVyKbXXY+Ta0mq5DT6BWdqja38QPOHyyDUIcfivdTF9qTa3bFU+xYOrGEiNZ5qvOHpuD9KAOHxfQP/e7Ceb3tj+C682DmtO7pbqKSHraWAC0hOAfBoi6PG+OlRc3VP9DAwgmx/+OKVaGBF0X4i7vHXIuVh5EW7J6CCeMw14dNXF3BeX174rIEZ4vBh1iLagRbTOO2K5STPUJ9HmbVP7F87aGKOoNlJT41u69K+pg3ZZEaNlEns0IArxZaXDFUk4TsaNrowFXj3McR4GYSgePCgNqBKFMakbFBFcS8F4LSG2eKSaD0mlLIPu6EebGs="}}, "22": {"tipo": "libro", "libro": "Dream BAR", "autor": "Ricardo Peyrás", "genero": "Cuentos", "precio": "$30.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22822", "palabra": "escribe", "texto": "Cuentos que pasan en un bar que funciona como refugio. Un médico escucha, sin juzgar ni diagnosticar, a los que llegan con lo que les pesa. Un libro para quedarse un rato, como en un buen café.", "paginas": 112, "tapa": "img/tapas/22822.jpg", "para": "quien disfruta de una charla larga en un café"}, "23": {"tipo": "libro", "libro": "Historias de suspenso", "autor": "Eduardo Marcelo Gargiulo", "genero": "Cuentos policiales", "precio": "$25.000", "url": "https://entrelectoresyescritores.com/LIBRERIADKN/ficha.php?id=22691", "palabra": "solo", "texto": "Policiales clásicos y negros: un cura enredado en un escándalo, un detective frente a un caso sin rastros. Para leer con todas las luces prendidas.", "paginas": 160, "tapa": "img/tapas/22691.jpg", "para": "quien resuelve el crimen antes que el detective"}, "24": {"tipo": "regalo", "titulo": "El último libro", "texto": "Juntá las piezas que te dieron los regalos del 7, el 14 y el 21, más las palabras de los libros 22 y 23, y escribí la frase final.", "pide": "La frase final", "cifrado": {"salt": "xnqol/hruygUGD4t6uAU9g==", "iv": "29EF0A1Ei/58n1Kb", "ct": "zxxasitQdhPuJulH9FDak6fcEGnMrCa50zg3MC8DxzpfcM3H3hPpxXYtNTWZq4xgX9vXzAHPy5qPasOBIelHkj4GS4OGKJYHLkzWVCbdtlxqgyx61q3mnBkUEWRNQXW0oXiaLsMSeLCr2MmPwGNrM/LpkHsinEugjXmbqag/2WGklGe/snUh7tBUb+b14s4t/HYg23/7MgdivYqybK8Nvyh2qLnBemd+uMGuOrDGdi29CA4RUfV+IM0I5JvK2uIZDX88h2sWhGVjYyCBiv/izlO73+Scte/JGywWX5evhg6fkZLcRHjU1RNw3/Cb9UhAMc6p9d2sNVXGa8PH6w0NKVXhfsaQsp6tsgQy5cBeJIaumlJxZmc1W1Ynk5mUqWP48P6H/wXFahzwO6BvkoJQo8XE7vMZ2nvPx1gXaEV2qUpJ0f++bSw/Bj0VEq9ZnPx2DGj5K5fUvWiyOo8BT7mpTo8Rd2kLPbHzi7sSxsPGcTjkb02tzjD3A0X2f5PBIRvLX8CEzHtNE01gh3bmPqZr8IKL7mnJ2M9TcL1HYngFCwNABZurVSC9jrx+gx1qzZyHv/1Mb0gEtV5hYG1I3Q7iOYrphuS62qn0vLGaoO6AcvVnmrKNUMwSFJ/LKlR6ybiZ0asqceG+MDVklCep6nOrr5OhXOei/L9D9ak2Tbu4raWiqP366EWSQcMJfjdZFv88mbwxjB6CJyWW8KoN6ZcXf9WEQWufqTrpaYysE/psmmzUpwTUOonP3pajkEO0Uz0+r0VsrBvkHGehHQBuvne5fe8aj173vyCMElbkHrchPTXmZoHWM/Bk7o4Z0NzVtbvemknzlsjn4/sXADS5jr9/r6oXcQhhk8rgPPDQvEdbSb6k8MjL+CN0f32fcR84lhFGdH0eRpbVqgxICEhxmA/e1SefpWoRW/mkZhXcwljD3qDopYqESTwGeVuCoZKf19RtQrJDAlsIobkex9Qa41cVcL7g3TpsJWmpWhuv/ulZnpz9Ub6Sxlh/Dn2K1QujBBQ5Xh5lgHBFFCk0F7VCG0pOnQ61tdKSyPu5hS7sF9U="}, "consuelo": {"titulo": "¿No llegaste con todas las palabras?", "texto": "Igual tenés tu regalo de Navidad: 10% en tu compra de libros. Usá este código en la librería online.", "codigo": "NAVIDAD24", "vigencia": "Válido del 24 al 31 de diciembre."}}};
+  const HOY = null;
+
+  const hoyAR = () => {
+    if (HOY) return HOY;
+    const f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const [y, m, d] = f.split("-").map(Number);
+    if (y > 2026 || (y === 2026 && m === 12 && d > 24)) return 24;
+    if (y === 2026 && m === 12) return d;
+    return 0;
+  };
+  const dia = hoyAR();
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const estilo = n => ESTILOS[(n * 5) % ESTILOS.length];
+  const semDe = n => SEMANAS.find(s => (n >= s.d[0] && n <= s.d[1]) || n === s.r);
+  // Cada libro queda abierto hasta el día del regalo de su semana; cada regalo, hasta el siguiente regalo.
+  const CIERRE = n => { const s = semDe(n); if (n === s.r) return ({ 7: 13, 14: 20, 21: 24, 24: 24 })[n]; return s.r; };
+  const abierto = n => !!LIBROS[n] && n <= dia && dia <= CIERRE(n);
+  const normal = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
+  const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (e) { return def; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let vistos = new Set(leer("dep26-vistos", []));
+  let palabras = leer("dep26-palabras", {});
+
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const descifrar = async (frase, P) => {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(normal(frase)), "PBKDF2", false, ["deriveKey"]);
+    const clave = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(P.salt), iterations: 120000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(P.iv) }, clave, b64(P.ct));
+    return JSON.parse(new TextDecoder().decode(plano));
+  };
+
+  const mueble = document.getElementById("mueble");
+  const pintar = () => {
+    let html = "";
+    for (let e = 0; e < 4; e++) {
+      html += '<div class="estante">';
+      for (let k = 1; k <= 6; k++) {
+        const n = e * 6 + k, ok = abierto(n), cerro = n <= dia && !ok;
+        const esRegalo = SEMANAS.some(s => s.r === n);
+        let cls = "lomo" + (esRegalo ? " regalo" : "") + (cerro ? " cerro" : "");
+        if (ok && vistos.has(n)) cls += " ya"; else if (ok && n === dia) cls += " hoy";
+        html += `<button class="${cls}" style="${estilo(n)};height:${ALTOS[(n * 3) % ALTOS.length]}%" ${ok ? `data-n="${n}" aria-label="Sacar el libro ${n}"` : (cerro ? `disabled aria-label="Libro ${n}, ya cerró"` : `disabled aria-label="Libro ${n}, se habilita el ${n} de diciembre"`)}><span class="f"></span><span class="h" aria-hidden="true">${esRegalo ? "❖" : ADORNOS[n % 6]}</span><span class="n">${n}</span><span class="f"></span></button>`;
+      }
+      html += "</div>";
+    }
+    mueble.innerHTML = html;
+    document.getElementById("ayuda").textContent = dia === 0 ? "El primer libro se habilita el 1 de diciembre."
+      : dia >= 24 ? "Ya están todos los libros afuera. ¡Felices fiestas!"
+      : `Hoy se saca el libro ${dia}: es el que tiene moño. Los libros de cada semana quedan abiertos hasta el día de su regalo.`;
+    pintarLibreta();
+  };
+
+  const pintarLibreta = () => {
+    document.getElementById("libreta").innerHTML = SEMANAS.map(s => {
+      const dias = s.r === 24 ? [7, 14, 21, 22, 23] : Array.from({ length: s.d[1] - s.d[0] + 1 }, (_, i) => s.d[0] + i);
+      const faltan = dias.filter(i => !palabras[i]).length;
+      const fichas = dias.map(i => palabras[i]
+        ? `<span class="ficha-p ok">${esc(palabras[i])}</span>`
+        : (abierto(i) ? `<button class="ficha-p falta" type="button" data-abrir="${i}" aria-label="Abrir el libro ${i} para ver su palabra">${i}</button>` : `<span class="ficha-p" title="Libro ${i}">${i}</span>`)).join("");
+      const pend = dias.filter(i => !palabras[i] && abierto(i)).length;
+      const estado = faltan === 0 ? `<em class="listo">¡Frase completa!</em>` : `<em>${faltan === 1 ? "Te falta 1 palabra" : `Te faltan ${faltan} palabras`}${pend ? ` · tocá los números naranjas` : ""}</em>`;
+      return `<div class="sem"><b>${s.n}</b><div class="fichas">${fichas}</div>${estado}</div>`;
+    }).join("");
+  };
+  const textoLibreta = () => SEMANAS.map(s => { const dias = s.r === 24 ? [7, 14, 21, 22, 23] : Array.from({ length: s.d[1] - s.d[0] + 1 }, (_, i) => s.d[0] + i); const ws = dias.filter(i => palabras[i]).map(i => palabras[i]); return ws.length ? `${s.n}: ${ws.join(" ")}` : ""; }).filter(Boolean).join("\n");
+  document.getElementById("waLib").addEventListener("click", e => {
+    const t = textoLibreta();
+    e.currentTarget.href = waLink(`Hola! Estas son mis palabras de Diciembre entre páginas:\n${t || "(todavía ninguna)"}`);
+  });
+  document.getElementById("copiarLib").addEventListener("click", async e => {
+    const t = SEMANAS.map(s => { const dias = s.r === 24 ? [7, 14, 21, 22, 23] : Array.from({ length: s.d[1] - s.d[0] + 1 }, (_, i) => s.d[0] + i); const ws = dias.filter(i => palabras[i]).map(i => palabras[i]); return ws.length ? `${s.n}: ${ws.join(" ")}` : ""; }).filter(Boolean).join("\n");
+    try { await navigator.clipboard.writeText(t || "Todavía no tengo palabras"); e.target.textContent = "¡Copiadas!"; } catch (err) { e.target.textContent = "Anotalas a mano"; }
+    setTimeout(() => (e.target.textContent = "Copiar mis palabras"), 2200);
+  });
+
+  const waLink = t => `https://api.whatsapp.com/send?phone=${WA}&text=${encodeURIComponent(t)}`;
+  const regalo = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9.5 8 12 8zm0 0c2-4 6-4 6-1.5S14.5 8 12 8z"/></svg>';
+  const premioFinal = (n, R) => `
+    <div class="festejo">
+      <p class="fest-k">¡Ganaste!</p>
+      <h2 class="fest-t">${esc(R.titulo)}</h2>
+      <p class="parrafo">${esc(R.parrafo)}</p>
+      <p class="fest-sub">Tu premio:</p>
+      <div class="fest-premios">${R.premios.map((p, i) => `<div class="fest-p"><span class="fest-ic" aria-hidden="true">${i ? regalo : '<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.9l-5.81 3.06 1.11-6.47-4.7-4.58 6.5-.95z"/></svg>'}</span><div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div></div>`).join("")}</div>
+      <p style="font-weight:700">${esc(R.texto)}</p>
+      <div class="codigo"><code style="font-size:26px">${esc(R.codigo)}</code><button class="b" id="copiar" data-c="${esc(R.codigo)}" type="button">Copiar código</button></div>
+      <a class="b fest-b" href="${waLink(R.wa)}" target="_blank" rel="noopener">Reclamar mi premio por WhatsApp</a>
+      <button class="b sec" type="button" style="margin-top:10px" data-compartir="regalo-24">📲 Contalo en tus historias</button>
+      <p class="dato" style="margin-top:10px">${esc(R.vigencia)} · WhatsApp +54 9 11 3890-2425</p>
+    </div>`;
+  const confeti = (cant) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cols = ["#F88F38", "#c62828", "#004AAD", "#d9a441", "#1f5c43", "#ffffff"];
+    const c = document.createElement("div"); c.className = "confeti"; c.setAttribute("aria-hidden", "true");
+    c.innerHTML = Array.from({ length: cant }, () => { const l = Math.random() * 100, d = Math.random() * 0.8, dur = 2.2 + Math.random() * 1.8, w = 7 + Math.random() * 7, r = Math.random() * 360;
+      return `<i style="left:${l}%;width:${w}px;height:${w * 1.6}px;background:${cols[Math.floor(Math.random() * cols.length)]};animation-delay:${d}s;animation-duration:${dur}s;transform:rotate(${r}deg)"></i>`; }).join("");
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4800);
+  };
+  const premioHTML = (n, R) => R.final ? premioFinal(n, R) : `
+    <span class="tipo">${esc(R.etiqueta)}</span>
+    <h2>${esc(R.titulo)}</h2>
+    <p>${esc(R.texto)}</p>
+    ${R.codigo ? `<div class="codigo"><code>${esc(R.codigo)}</code><button class="b" id="copiar" data-c="${esc(R.codigo)}" type="button">Copiar código</button></div>` : ""}
+    ${R.vigencia ? `<p class="dato">${esc(R.vigencia)}</p>` : ""}
+    <div class="btns"><button class="b sec" type="button" data-compartir="regalo-${String(n).padStart(2, "0")}">📲 Compartir que lo abrí</button></div>
+    ${R.parrafo ? `<p class="parrafo">${esc(R.parrafo)}</p>` : ""}
+    ${R.fragmento ? `<div class="palabra" style="margin:12px 0"><small>Pieza para el final</small><strong>${esc(R.fragmento)}</strong><p>Guardala: el 24 la vas a necesitar.</p><div class="pbtns"><button class="pb" type="button" data-copiar="${esc(R.fragmento)}">Copiar</button><a class="pb" href="${waLink(`Hola! Guardo mi pieza para el final de Diciembre entre páginas. Regalo ${n}: ${R.fragmento}`)}" target="_blank" rel="noopener">Guardarla en WhatsApp</a></div></div>` : ""}
+    <div class="btns">${R.wa ? `<a class="b" href="${waLink(R.wa)}" target="_blank" rel="noopener">Reclamar por WhatsApp</a>` : ""}${R.codigo ? `<a class="b ${R.wa ? "sec" : ""}" href="${TIENDA}" target="_blank" rel="noopener">Ir a la librería</a>` : ""}${!R.wa ? `<a class="b sec" href="${waLink(`Hola! Abrí el regalo del libro ${n} de Diciembre entre páginas.`)}" target="_blank" rel="noopener">Consultar por WhatsApp</a>` : ""}</div>
+    <p class="dato" style="margin-top:10px">WhatsApp de Dunken: +54 9 11 3890-2425</p>`;
+
+  const derecha = (n, L) => {
+    if (L.tipo === "libro") return `
+      <span class="tipo">Recomendación del día</span>
+      <h2>${esc(L.libro)}</h2>
+      <div class="ficha">${L.tapa ? `<img class="tapaimg" src="${esc(L.tapa)}" alt="Tapa de ${esc(L.libro)}">` : `<div class="tapita" style="${estilo(n)}">${esc(L.libro)}<span>${esc(L.autor)}</span></div>`}
+        <div><p style="margin:0 0 6px">de <strong>${esc(L.autor)}</strong></p><p class="dato" style="margin:0 0 4px">${esc(L.genero)} · ${esc(L.paginas)} páginas</p><p style="font-weight:800;color:var(--rojo);margin:0">${esc(L.precio)}</p></div></div>
+      ${L.para ? `<p class="para"><span>Para regalarle a</span>${esc(L.para)}</p>` : ""}
+      <p>${esc(L.texto)}</p>${L.nota ? `<p class="dato">${esc(L.nota)}</p>` : ""}
+      <div class="btns"><a class="b" href="${esc(L.url)}" target="_blank" rel="noopener">Ver el libro</a><a class="b sec" href="${waLink(`Hola! Quiero consultar por ${L.libro}.`)}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>`;
+    return `<div id="regalo">
+      <span class="tipo">${n === 24 ? "El gran final" : "El regalo de la semana"}</span>
+      <h2>${esc(L.titulo)}</h2>
+      <p>${esc(L.texto)}</p>
+      ${L.consuelo ? `<div class="consuelo"><b>${esc(L.consuelo.titulo)}</b><p>${esc(L.consuelo.texto)}</p><div class="codigo"><code>${esc(L.consuelo.codigo)}</code><button class="b" id="copiar" data-c="${esc(L.consuelo.codigo)}" type="button">Copiar código</button></div><p class="dato">${esc(L.consuelo.vigencia)}</p></div>` : ""}
+      <form id="form"><label for="frase">${esc(L.pide)}</label><input class="campo" id="frase" autocomplete="off" placeholder="Escribí las palabras en orden">
+      <div class="btns"><button class="b" type="submit">Abrir el regalo</button></div><p class="msj" id="msj" aria-live="polite"></p></form></div>`;
+  };
+
+  const izquierda = (n, L) => {
+    const s = semDe(n);
+    let caja = "";
+    if (L.tipo === "libro") {
+      const pos = n - s.d[0] + 1, tot = s.d[1] - s.d[0] + 1;
+      const rot = s.r === 24 ? "Pieza para el final" : `Palabra ${pos} de ${tot} · ${s.n}`;
+      const dias = s.r === 24 ? [7, 14, 21, 22, 23] : Array.from({ length: s.d[1] - s.d[0] + 1 }, (_, i) => s.d[0] + i);
+      const quedan = dias.filter(i => i !== n && !palabras[i]).length;
+      const aviso = quedan === 0 ? "¡Ya tenés todas las de la semana!" : (quedan === 1 ? "Te falta 1 palabra para la frase." : `Te faltan ${quedan} palabras para la frase.`);
+      caja = `<div class="palabra"><small>${rot}</small><strong>${esc(L.palabra)}</strong><p>${aviso} Guardala: sin ella no vas a poder abrir el regalo.</p>
+        <div class="pbtns"><button class="pb" type="button" data-copiar="${esc(L.palabra)}">Copiar</button><a class="pb" href="${waLink(`Hola! Guardo mi palabra de Diciembre entre páginas. Libro ${n}: ${L.palabra}`)}" target="_blank" rel="noopener">Guardarla en WhatsApp</a></div>
+        <div class="pbtns"><button class="pb" type="button" data-compartir="libro-${String(n).padStart(2, "0")}">📲 Compartir en historias</button></div></div>`;
+    } else {
+      caja = `<div class="palabra" style="background:var(--rojo)"><small>${s.n}</small><strong>¿Tenés la frase?</strong><p>Escribila en orden para abrir el regalo.</p></div>`;
+    }
+    return `<p class="chico">Libro ${n} · ${n} de diciembre</p><p class="gran">${n}</p>${caja}`;
+  };
+
+  const capa = document.getElementById("capa");
+  let ultimo = null;
+  const cerrar = () => { capa.classList.remove("ver"); capa.innerHTML = ""; pintar(); const b = ultimo && mueble.querySelector(`[data-n="${ultimo}"]`); if (b) b.focus(); };
+  const enlazarCopiar = () => {
+    const btn = document.getElementById("copiar");
+    if (btn) btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.c); btn.textContent = "¡Copiado!"; } catch (e) { btn.textContent = "Copialo a mano"; }
+      setTimeout(() => (btn.textContent = "Copiar código"), 2200);
+    });
+  };
+  const abrir = n => {
+    const L = LIBROS[n];
+    capa.innerHTML = `
+      <button class="cerrar" id="cerrar" type="button" aria-label="Cerrar el libro">×</button>
+      <div class="libro3d" id="l3d">
+        <div class="hoja izq" id="izq">${izquierda(n, L)}</div>
+        <div class="hoja der">${derecha(n, L)}</div>
+        <div class="tapa" aria-hidden="true">
+          <div class="cara" style="${estilo(n)}"><span class="num">${n}</span><b>Diciembre entre páginas</b></div>
+          <div class="cara dorso"></div>
+        </div>
+      </div>`;
+    capa.classList.add("ver");
+    const l3d = document.getElementById("l3d");
+    l3d.style.setProperty("--alto-izq", document.getElementById("izq").offsetHeight + "px");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) l3d.classList.add("abierto");
+    else requestAnimationFrame(() => setTimeout(() => l3d.classList.add("abierto"), 250));
+    document.getElementById("cerrar").addEventListener("click", cerrar);
+    document.getElementById("cerrar").focus();
+    enlazarCopiar();
+    const form = document.getElementById("form");
+    if (form) {
+      const previa = leer("dep26-frase-" + n, "");
+      if (previa) document.getElementById("frase").value = previa;
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const val = document.getElementById("frase").value;
+        const msj = document.getElementById("msj");
+        try {
+          const R = await descifrar(val, L.cifrado);
+          guardar("dep26-frase-" + n, val);
+          if (R.fragmento) { palabras[n] = R.fragmento; guardar("dep26-palabras", palabras); }
+          document.getElementById("regalo").innerHTML = premioHTML(n, R);
+          enlazarCopiar();
+          confeti(R.final ? 160 : 60);
+          if (R.final) { const iz = document.getElementById("izq"); if (iz) iz.querySelector(".palabra").outerHTML = `<div class="palabra" style="background:var(--naranja)"><small>Diciembre entre páginas</small><strong style="color:#fff">¡24 de 24!</strong><p>Gracias por leer con nosotros todo el mes.</p></div>`; }
+        } catch (err) { msj.textContent = "Esa no es la frase. Revisá que estén todas las palabras de la semana, en orden."; }
+      });
+    }
+  };
+
+  document.getElementById("libreta").addEventListener("click", e => {
+    const f = e.target.closest("[data-abrir]");
+    if (!f) return;
+    const b = mueble.querySelector(`[data-n="${f.dataset.abrir}"]`);
+    if (b) { mueble.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => b.click(), 450); }
+  });
+  const compartir = async (btn) => {
+    const img = `compartir/${btn.dataset.compartir}.jpg`, link = location.href.split("#")[0];
+    const texto = `Estoy jugando a Diciembre entre páginas de @editorial.dunken 📚🎄 Un libro por día hasta Navidad. ¿Te sumás? ${link}`;
+    const orig = btn.textContent;
+    try {
+      const blob = await (await fetch(img)).blob();
+      const file = new File([blob], "diciembre-entre-paginas.jpg", { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: texto }); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "diciembre-entre-paginas.jpg"; document.body.appendChild(a); a.click(); a.remove();
+      btn.textContent = "Imagen descargada: subila a tus historias y etiquetá a @editorial.dunken";
+    } catch (err) { if (err && err.name === "AbortError") return; btn.textContent = "No se pudo compartir, probá desde el celu"; }
+    setTimeout(() => (btn.textContent = orig), 4000);
+  };
+  capa.addEventListener("click", async e => {
+    if (e.target === capa) return cerrar();
+    const sh = e.target.closest("[data-compartir]");
+    if (sh) return compartir(sh);
+    const c = e.target.closest("[data-copiar]");
+    if (!c) return;
+    try { await navigator.clipboard.writeText(c.dataset.copiar); c.textContent = "¡Copiada!"; } catch (err) { c.textContent = "Anotala a mano"; }
+    setTimeout(() => (c.textContent = "Copiar"), 2000);
+  });
+  capa.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+  mueble.addEventListener("click", e => {
+    const b = e.target.closest("button[data-n]");
+    if (!b) return;
+    const n = Number(b.dataset.n);
+    ultimo = n;
+    vistos.add(n); guardar("dep26-vistos", [...vistos]);
+    if (LIBROS[n].tipo === "libro") { palabras[n] = LIBROS[n].palabra; guardar("dep26-palabras", palabras); }
+    b.classList.remove("hoy"); b.classList.add("sale");
+    setTimeout(() => abrir(n), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 520);
+  });
+
+  pintar();
+}
+</script>
+</body>
+</html>
